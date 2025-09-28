@@ -2,9 +2,19 @@
 set -euo pipefail
 
 DOCROOT="/var/www/html"
+
+get_secret() {
+  var="$1"; file_var="${var}_FILE"
+  if [ "${!file_var:-}" ] && [ -f "$(eval echo \$$file_var)" ]; then
+    cat "$(eval echo \$$file_var)"
+  else
+    eval "printf '%s' \"\${$var:-}\""
+  fi
+}
+
 DB_NAME="${WORDPRESS_DB_NAME:-wordpress}"
-DB_USER="${WORDPRESS_DB_USER:-wpuser}"
-DB_PASS="${WORDPRESS_DB_PASSWORD:-wppass}"
+DB_USER="$(get_secret WORDPRESS_DB_USER)"
+DB_PASS="$(get_secret WORDPRESS_DB_PASSWORD)"  
 DB_HOST="${WORDPRESS_DB_HOST:-mariadb:3306}"
 
 # 1. WordPress をダウンロード & 展開
